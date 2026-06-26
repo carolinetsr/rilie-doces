@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rilie Doces Gourmet</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#fff8f5;color:#1a1a1a;min-height:100vh}
+:root{--pink:#e8527a;--pink-light:#fbeaf0;--pink-mid:#f4c0d1;--pink-dark:#72243e;--gold:#ba7517;--gold-light:#faeeda;--gold-mid:#fac775;--green:#3b6d11;--green-light:#eaf3de;--red:#a32d2d;--red-light:#fcebeb;--gray:#5f5e5a;--gray-light:#f1efe8;--border:#e8d5d0;--text:#1a1a1a;--text-muted:#6b5d5d}
+button{cursor:pointer;font-family:inherit;border:none;outline:none}
+input,textarea,select{font-family:inherit;outline:none;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14px;width:100%;background:#fff;color:var(--text)}
+input:focus,textarea:focus,select:focus{border-color:var(--pink)}
+label{font-size:13px;font-weight:500;color:var(--text-muted);display:block;margin-bottom:4px}
+.btn{padding:9px 18px;border-radius:8px;font-size:14px;font-weight:500;transition:.15s}
+.btn-primary{background:var(--pink);color:#fff}
+.btn-primary:hover{background:#d4537e}
+.btn-secondary{background:var(--gray-light);color:var(--text)}
+.btn-secondary:hover{background:#e4e2db}
+.btn-danger{background:var(--red-light);color:var(--red)}
+.btn-danger:hover{background:#f7c1c1}
+.btn-gold{background:var(--gold-light);color:var(--gold)}
+.btn-sm{padding:6px 12px;font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.badge-pending{background:#faeeda;color:#854f0b}
+.badge-route{background:#fbeaf0;color:#72243e}
+.badge-done{background:#eaf3de;color:#3b6d11}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.modal{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto}
+.form-row{margin-bottom:14px}
+.form-row textarea{resize:vertical;min-height:70px}
+.nav-tabs{display:flex;gap:4px;background:var(--gray-light);border-radius:10px;padding:4px}
+.nav-tab{flex:1;padding:8px;border-radius:8px;background:transparent;font-size:14px;font-weight:500;color:var(--text-muted)}
+.nav-tab.active{background:#fff;color:var(--pink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.header{background:var(--pink);padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+.header h1{color:#fff;font-size:19px;font-weight:700;letter-spacing:-.3px}
+.header span{color:#fbeaf0;font-size:12px}
+.days-bar{background:#fff;border-bottom:1px solid var(--border);padding:0 4px;display:flex;overflow-x:auto;gap:2px;scrollbar-width:none}
+.days-bar::-webkit-scrollbar{display:none}
+.day-btn{flex:1;min-width:44px;display:flex;flex-direction:column;align-items:center;padding:10px 4px 8px;border:none;background:transparent;cursor:pointer;border-bottom:3px solid transparent;transition:.15s}
+.day-btn .day-name{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px}
+.day-btn .day-count{width:24px;height:24px;border-radius:50%;background:var(--gray-light);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--text-muted)}
+.day-btn.has-orders .day-count{background:var(--pink-light);color:var(--pink)}
+.day-btn.today .day-name{color:var(--pink)}
+.day-btn.active{border-bottom:3px solid var(--pink)}
+.day-btn.active .day-name{color:var(--pink)}
+.day-btn.active .day-count{background:var(--pink);color:#fff}
+.day-date-header{background:var(--pink-light);border-bottom:1px solid var(--pink-mid);padding:10px 16px;display:flex;align-items:center;justify-content:space-between}
+.day-date-header .date-label{font-size:14px;font-weight:600;color:var(--pink-dark)}
+.day-date-header .date-sub{font-size:12px;color:var(--text-muted)}
+.summary-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.summary-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px;text-align:center;cursor:pointer;transition:.15s}
+.summary-card:hover{border-color:var(--pink)}
+.summary-card.active-filter{border-color:var(--pink);background:var(--pink-light)}
+.summary-card .count{font-size:26px;font-weight:700;line-height:1}
+.summary-card .label{font-size:11px;color:var(--text-muted);margin-top:3px}
+.order-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;position:relative}
+.order-card .client-name{font-size:16px;font-weight:600;margin-bottom:4px}
+.order-card .order-item{font-size:14px;color:var(--text-muted);margin-bottom:6px}
+.order-card .obs{font-size:13px;background:var(--gold-light);color:#633806;padding:6px 10px;border-radius:6px;margin-top:6px;border-left:3px solid var(--gold-mid)}
+.route-num{width:26px;height:26px;background:var(--gold);color:#fff;border-radius:50%;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;position:absolute;top:12px;right:12px}
+.driver-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.driver-avatar{width:40px;height:40px;background:var(--pink-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--pink);font-size:16px;flex-shrink:0}
+.driver-info{flex:1;margin-left:12px}
+.driver-info .name{font-size:15px;font-weight:600}
+.driver-info .details{font-size:13px;color:var(--text-muted)}
+.page{padding:14px 16px;max-width:600px;margin:0 auto}
+.section-title{font-size:16px;font-weight:600;margin-bottom:12px;color:var(--pink-dark)}
+.driver-header{background:var(--pink);padding:16px;text-align:center;color:#fff}
+.driver-header h2{font-size:20px;font-weight:700}
+.driver-header p{font-size:13px;opacity:.85;margin-top:3px}
+.select-card{background:#fff;border:2px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer;transition:.15s;position:relative}
+.select-card:hover{border-color:var(--pink-mid)}
+.select-card.selected{border-color:var(--gold);background:var(--gold-light)}
+.sel-num{width:28px;height:28px;background:var(--gold);color:#fff;border-radius:50%;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;position:absolute;top:12px;right:12px}
+.route-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.route-card.next{border:2px solid var(--pink);background:var(--pink-light)}
+.route-card .stop-num{width:30px;height:30px;border-radius:50%;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--gray-light);color:var(--gray)}
+.route-card.next .stop-num{background:var(--pink);color:#fff}
+.route-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.route-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.btn-route-action{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:5px;border:none;cursor:pointer}
+.btn-wpp{background:#d4edda;color:#155724}
+.btn-map{background:#d1ecf1;color:#0c5460}
+.btn-deliver{background:#3b6d11;color:#fff;font-size:14px;padding:9px 16px}
+.finish-screen{text-align:center;padding:40px 20px}
+.login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;background:#fff8f5}
+.login-logo{font-size:30px;font-weight:800;color:var(--pink);margin-bottom:6px}
+.login-sub{font-size:14px;color:var(--text-muted);margin-bottom:28px}
+.login-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:24px;width:100%;max-width:360px}
+.login-card h3{font-size:17px;font-weight:600;margin-bottom:16px;color:var(--pink-dark)}
+.reorder-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:1000}
+.reorder-sheet{background:#fff;border-radius:16px 16px 0 0;width:100%;max-width:600px;padding:20px;max-height:80vh;overflow-y:auto}
+.drag-item{background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:grab}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;z-index:2000;animation:fadeInUp .3s ease;white-space:nowrap}
+@keyframes fadeInUp{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.empty-state{text-align:center;padding:32px 20px;color:var(--text-muted)}
+.empty-state i{font-size:36px;color:var(--pink-mid);display:block;margin-bottom:10px}
+.pill-radio{display:flex;gap:6px;margin-bottom:8px}
+.pill-radio label{flex:1;text-align:center;padding:8px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text-muted)}
+.pill-radio input:checked+label{background:var(--pink-light);border-color:var(--pink);color:var(--pink)}
+.pill-radio input{display:none}
+.bottom-bar{padding:14px 16px;background:#fff;border-top:1px solid var(--border);position:sticky;bottom:0}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-header h3{font-size:18px;font-weight:600;color:var(--pink-dark)}
+.close-btn{width:32px;height:32px;border-radius:50%;background:var(--gray-light);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;color:var(--text-muted)}
+.info-row{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-muted);margin-bottom:3px}
+.info-row a{color:var(--pink);text-decoration:none}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+<script>
+const {useState,useEffect}=React;
+const R=React.createElement;
+
+// === localStorage (funciona no Vercel) ===
+const S={
+  get(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch{return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+
+// === Datas ===
+function todayKey(){return new Date().toISOString().slice(0,10)}
+function getWeekDays(){
+  const today=new Date();
+  const dow=today.getDay();
+  const mon=new Date(today);
+  mon.setDate(today.getDate()-(dow===0?6:dow-1));
+  const names=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+  return Array.from({length:7},(_,i)=>{
+    const d=new Date(mon);d.setDate(mon.getDate()+i);
+    return{key:d.toISOString().slice(0,10),name:names[i],num:d.getDate(),month:d.toLocaleDateString('pt-BR',{month:'short'})};
+  });
+}
+function fmtDateHeader(key){
+  const[y,m,d]=key.split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+function fmtDateShort(key){
+  const[y,m,d]=key.split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+
+function genId(){return Math.random().toString(36).slice(2,9)}
+function initials(n){return n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}
+function openWpp(zap){window.open('https://wa.me/55'+zap.replace(/\D/g,''),'_blank')}
+
+const DEMO_DRIVERS=[{id:'d1',name:'Carlos Oliveira',zap:'71999990001',pass:'0001'}];
+
+// === Toast ===
+function Toast({msg,onDone}){
+  useEffect(()=>{const t=setTimeout(onDone,2200);return()=>clearTimeout(t)},[]);
+  return R('div',{className:'toast'},msg);
+}
+
+// === Barra de dias ===
+function DaysBar({orders,selectedDay,onSelect}){
+  const days=getWeekDays();
+  const today=todayKey();
+  return R('div',{className:'days-bar'},
+    days.map(d=>{
+      const cnt=(orders||[]).filter(o=>o.date===d.key).length;
+      const isActive=selectedDay===d.key;
+      return R('button',{
+        key:d.key,
+        className:'day-btn'+(cnt>0?' has-orders':'')+(d.key===today?' today':'')+(isActive?' active':''),
+        onClick:()=>onSelect(d.key)
+      },
+        R('span',{className:'day-name'},d.name),
+        R('span',{className:'day-count'},cnt)
+      );
+    })
+  );
+}
+
+function DayHeader({dateKey}){
+  const isToday=dateKey===todayKey();
+  return R('div',{className:'day-date-header'},
+    R('div',{},
+      R('div',{className:'date-label'},
+        isToday&&R('span',{style:{background:'var(--pink)',color:'#fff',fontSize:11,fontWeight:700,padding:'2px 7px',borderRadius:20,marginRight:6}},'HOJE'),
+        fmtDateHeader(dateKey)
+      )
+    ),
+    R('div',{className:'date-sub'},fmtDateShort(dateKey))
+  );
+}
+
+// === Login ===
+function LoginScreen({onLogin}){
+  const[role,setRole]=useState('admin');
+  const[pass,setPass]=useState('');
+  const[err,setErr]=useState('');
+  const[drivers,setDrivers]=useState([]);
+  const[selDriver,setSelDriver]=useState('');
+  useEffect(()=>{
+    let dr=S.get('rilie_drivers');
+    if(!dr||!dr.length){dr=DEMO_DRIVERS;S.set('rilie_drivers',dr)}
+    setDrivers(dr);setSelDriver(dr[0].id);
+  },[]);
+  function doLogin(){
+    if(role==='admin'){if(pass==='rilie2024'){onLogin('admin',null)}else setErr('Senha incorreta')}
+    else{const dr=drivers.find(d=>d.id===selDriver);if(dr&&pass===dr.pass){onLogin('driver',dr)}else setErr('Senha incorreta')}
+  }
+  return R('div',{className:'login-screen'},
+    R('div',{className:'login-logo'},'🎂 Rilie Doces'),
+    R('div',{className:'login-sub'},'Sistema de Entregas'),
+    R('div',{className:'login-card'},
+      R('h3',{},'Entrar'),
+      R('div',{className:'form-row'},R('label',{},'Perfil'),
+        R('select',{value:role,onChange:e=>{setRole(e.target.value);setErr('');setPass('')}},
+          R('option',{value:'admin'},'Administrador'),R('option',{value:'driver'},'Motorista')
+        )
+      ),
+      role==='driver'&&drivers.length>0&&R('div',{className:'form-row'},R('label',{},'Motorista'),
+        R('select',{value:selDriver,onChange:e=>setSelDriver(e.target.value)},
+          drivers.map(d=>R('option',{key:d.id,value:d.id},d.name))
+        )
+      ),
+      R('div',{className:'form-row'},R('label',{},'Senha'),
+        R('input',{type:'password',value:pass,onChange:e=>{setPass(e.target.value);setErr('')},onKeyDown:e=>e.key==='Enter'&&doLogin(),placeholder:role==='admin'?'Senha do admin':'Sua senha'})
+      ),
+      err&&R('p',{style:{color:'#a32d2d',fontSize:13,marginBottom:10}},err),
+      R('button',{className:'btn btn-primary',style:{width:'100%'},onClick:doLogin},'Entrar'),
+      R('p',{style:{fontSize:12,color:'var(--text-muted)',textAlign:'center',marginTop:10}},'Admin: rilie2024')
+    )
+  );
+}
+
+// === Modal de pedido ===
+function OrderModal({order,defaultDate,onSave,onClose}){
+  const[f,setF]=useState(order||{client:'',items:'',addrType:'text',addr:'',zap:'',obs:'',date:defaultDate||todayKey()});
+  const upd=(k,v)=>setF(p=>({...p,[k]:v}));
+  const days=getWeekDays();
+  function save(){
+    if(!f.client||!f.items){alert('Preencha nome e pedido');return}
+    onSave({...f,id:f.id||genId(),status:f.status||'pending',routeNum:f.routeNum||null,driverId:f.driverId||null,deliveredAt:f.deliveredAt||null});
+  }
+  return R('div',{className:'modal-overlay',onClick:e=>e.target===e.currentTarget&&onClose()},
+    R('div',{className:'modal'},
+      R('div',{className:'modal-header'},
+        R('h3',{},order?'Editar pedido':'Novo pedido'),
+        R('button',{className:'close-btn',onClick:onClose},R('i',{className:'ti ti-x'}))
+      ),
+      R('div',{className:'form-row'},R('label',{},'Data de entrega'),
+        R('select',{value:f.date,onChange:e=>upd('date',e.target.value)},
+          days.map(d=>R('option',{key:d.key,value:d.key},d.name+' '+d.num+'/'+d.month+(d.key===todayKey()?' (hoje)':'')))
+        )
+      ),
+      R('div',{className:'form-row'},R('label',{},'Nome da cliente'),R('input',{value:f.client,onChange:e=>upd('client',e.target.value),placeholder:'Ex: Ana Clara'})),
+      R('div',{className:'form-row'},R('label',{},'Pedido'),R('textarea',{value:f.items,onChange:e=>upd('items',e.target.value),placeholder:'Ex: Bolo de cenoura + 20 brigadeiros'})),
+      R('div',{className:'form-row'},
+        R('label',{},'Endereço / localização'),
+        R('div',{className:'pill-radio'},
+          R('input',{type:'radio',id:'rt',name:'rt',checked:f.addrType==='text',onChange:()=>upd('addrType','text')}),R('label',{htmlFor:'rt'},'Texto'),
+          R('input',{type:'radio',id:'rl',name:'rt',checked:f.addrType==='link',onChange:()=>upd('addrType','link')}),R('label',{htmlFor:'rl'},'Link')
+        ),
+        f.addrType==='text'
+          ?R('input',{value:f.addr,onChange:e=>upd('addr',e.target.value),placeholder:'Rua, número, bairro...'})
+          :R('input',{value:f.addr,onChange:e=>upd('addr',e.target.value),placeholder:'Cole o link da localização'})
+      ),
+      R('div',{className:'form-row'},R('label',{},'WhatsApp da cliente'),R('input',{value:f.zap,onChange:e=>upd('zap',e.target.value),placeholder:'71 9 9999-9999'})),
+      R('div',{className:'form-row'},R('label',{},'Observações'),R('textarea',{value:f.obs,onChange:e=>upd('obs',e.target.value),placeholder:'Detalhes especiais, alergias, etc.'})),
+      R('div',{style:{display:'flex',gap:8,marginTop:8}},
+        R('button',{className:'btn btn-secondary',style:{flex:1},onClick:onClose},'Cancelar'),
+        R('button',{className:'btn btn-primary',style:{flex:1},onClick:save},order?'Salvar':'Adicionar pedido')
+      )
+    )
+  );
+}
+
+// === Modal de motorista ===
+function DriverModal({onSave,onClose}){
+  const[name,setName]=useState('');const[zap,setZap]=useState('');
+  function save(){
+    if(!name||!zap){alert('Preencha todos os campos');return}
+    onSave({id:genId(),name,zap,pass:zap.replace(/\D/g,'').slice(-4)});
+  }
+  return R('div',{className:'modal-overlay',onClick:e=>e.target===e.currentTarget&&onClose()},
+    R('div',{className:'modal'},
+      R('div',{className:'modal-header'},R('h3',{},'Novo motorista'),R('button',{className:'close-btn',onClick:onClose},R('i',{className:'ti ti-x'}))),
+      R('div',{className:'form-row'},R('label',{},'Nome'),R('input',{value:name,onChange:e=>setName(e.target.value),placeholder:'Nome completo'})),
+      R('div',{className:'form-row'},R('label',{},'WhatsApp'),R('input',{value:zap,onChange:e=>setZap(e.target.value),placeholder:'71 9 9999-9999'})),
+      zap&&R('p',{style:{fontSize:13,color:'var(--text-muted)',marginBottom:10}},'Senha gerada: ',R('strong',{},zap.replace(/\D/g,'').slice(-4))),
+      R('div',{style:{display:'flex',gap:8,marginTop:8}},
+        R('button',{className:'btn btn-secondary',style:{flex:1},onClick:onClose},'Cancelar'),
+        R('button',{className:'btn btn-primary',style:{flex:1},onClick:save},'Cadastrar')
+      )
+    )
+  );
+}
+
+// === Modal reorganizar rota ===
+function ReorderModal({route,onSave,onClose}){
+  const[items,setItems]=useState([...route]);
+  const[drag,setDrag]=useState(null);
+  function onDrop(i){
+    if(drag===null||drag===i)return;
+    const arr=[...items];const[m]=arr.splice(drag,1);arr.splice(i,0,m);
+    setItems(arr);setDrag(null);
+  }
+  return R('div',{className:'reorder-modal'},
+    R('div',{className:'reorder-sheet'},
+      R('div',{className:'modal-header'},R('h3',{},'Reorganizar rota'),R('button',{className:'close-btn',onClick:onClose},R('i',{className:'ti ti-x'}))),
+      R('p',{style:{fontSize:13,color:'var(--text-muted)',marginBottom:12}},'Arraste para reordenar'),
+      items.map((o,i)=>R('div',{key:o.id,className:'drag-item',draggable:true,onDragStart:()=>setDrag(i),onDragOver:e=>e.preventDefault(),onDrop:()=>onDrop(i)},
+        R('i',{className:'ti ti-grip-vertical',style:{color:'#aaa'}}),
+        R('div',{style:{width:22,height:22,background:'var(--gold)',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontSize:12,fontWeight:700,flexShrink:0}},i+1),
+        R('div',{},R('div',{style:{fontWeight:600,fontSize:14}},o.client),R('div',{style:{fontSize:12,color:'var(--text-muted)'}},o.items))
+      )),
+      R('div',{style:{display:'flex',gap:8,marginTop:12}},
+        R('button',{className:'btn btn-secondary',style:{flex:1},onClick:onClose},'Cancelar'),
+        R('button',{className:'btn btn-primary',style:{flex:1},onClick:()=>onSave(items)},'Confirmar')
+      )
+    )
+  );
+}
+
+// === Painel Admin ===
+function AdminPanel({onLogout}){
+  const[tab,setTab]=useState('orders');
+  const[orders,setOrders]=useState([]);
+  const[drivers,setDrivers]=useState([]);
+  const[selectedDay,setSelectedDay]=useState(todayKey());
+  const[filter,setFilter]=useState('all');
+  const[showOrderModal,setShowOrderModal]=useState(false);
+  const[editOrder,setEditOrder]=useState(null);
+  const[showDriverModal,setShowDriverModal]=useState(false);
+  const[toast,setToast]=useState('');
+
+  useEffect(()=>{
+    const o=S.get('rilie_orders')||[];setOrders(o);
+    const d=S.get('rilie_drivers')||DEMO_DRIVERS;S.set('rilie_drivers',d);setDrivers(d);
+  },[]);
+
+  function saveOrders(o){setOrders(o);S.set('rilie_orders',o)}
+  function saveDrivers(d){setDrivers(d);S.set('rilie_drivers',d)}
+
+  function addOrder(o){saveOrders([...orders,o]);setShowOrderModal(false);setSelectedDay(o.date);setToast('Pedido adicionado!')}
+  function editOrderSave(o){saveOrders(orders.map(x=>x.id===o.id?o:x));setEditOrder(null);setToast('Pedido salvo!')}
+  function deleteOrder(id){if(!confirm('Deletar este pedido?'))return;saveOrders(orders.filter(x=>x.id!==id));setToast('Pedido removido')}
+  function addDriver(d){saveDrivers([...drivers,d]);setShowDriverModal(false);setToast('Motorista cadastrado!')}
+  function deleteDriver(id){if(!confirm('Remover motorista?'))return;saveDrivers(drivers.filter(x=>x.id!==id));setToast('Motorista removido')}
+
+  const dayOrders=orders.filter(o=>o.date===selectedDay);
+  const pending=dayOrders.filter(o=>o.status==='pending');
+  const inRoute=dayOrders.filter(o=>o.status==='route');
+  const delivered=dayOrders.filter(o=>o.status==='delivered');
+  const filtered=filter==='all'?dayOrders:filter==='pending'?pending:filter==='route'?inRoute:delivered;
+
+  function statusBadge(o){
+    if(o.status==='pending')return R('span',{className:'badge badge-pending'},R('i',{className:'ti ti-clock',style:{fontSize:12}}),' Pendente');
+    if(o.status==='route')return R('span',{className:'badge badge-route'},R('i',{className:'ti ti-truck',style:{fontSize:12}}),' Em rota'+(o.routeNum?' #'+o.routeNum:''));
+    return R('span',{className:'badge badge-done'},R('i',{className:'ti ti-check',style:{fontSize:12}}),' Entregue');
+  }
+
+  function OrderCard({o}){
+    const dr=drivers.find(d=>d.id===o.driverId);
+    return R('div',{className:'order-card'},
+      o.routeNum&&R('div',{className:'route-num'},o.routeNum),
+      R('div',{className:'client-name'},o.client),
+      R('div',{className:'order-item'},R('i',{className:'ti ti-cake',style:{fontSize:13,marginRight:4,color:'var(--pink)'}}),' ',o.items),
+      R('div',{className:'info-row'},R('i',{className:'ti ti-map-pin',style:{fontSize:13,color:'var(--pink)'}}),
+        o.addrType==='link'?R('a',{href:o.addr,target:'_blank'},'Abrir localização'):R('span',{},o.addr)
+      ),
+      o.zap&&R('div',{className:'info-row'},R('i',{className:'ti ti-brand-whatsapp',style:{fontSize:13,color:'#22c55e'}}),
+        R('a',{href:'#',onClick:e=>{e.preventDefault();openWpp(o.zap)}},o.zap)
+      ),
+      o.obs&&R('div',{className:'obs'},R('i',{className:'ti ti-alert-circle',style:{fontSize:12,marginRight:4}}),' ',o.obs),
+      o.status==='delivered'&&R('div',{style:{fontSize:12,color:'var(--text-muted)',marginTop:6}},
+        R('i',{className:'ti ti-clock',style:{fontSize:12}}),' Entregue às ',o.deliveredAt,dr?' por '+dr.name:''
+      ),
+      R('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginTop:10,flexWrap:'wrap',gap:6}},
+        statusBadge(o),
+        R('div',{style:{display:'flex',gap:6}},
+          R('button',{className:'btn btn-secondary btn-sm',onClick:()=>setEditOrder(o)},R('i',{className:'ti ti-edit',style:{fontSize:13}}),' Editar'),
+          R('button',{className:'btn btn-danger btn-sm',onClick:()=>deleteOrder(o.id)},R('i',{className:'ti ti-trash',style:{fontSize:13}}))
+        )
+      )
+    );
+  }
+
+  return R('div',{style:{minHeight:'100vh',display:'flex',flexDirection:'column'}},
+    R('div',{className:'header'},
+      R('div',{},R('h1',{},'🎂 Rilie Doces'),R('span',{},'Painel Admin')),
+      R('button',{className:'btn',style:{background:'rgba(255,255,255,.2)',color:'#fff',fontSize:13,padding:'6px 12px'},onClick:onLogout},'Sair')
+    ),
+    R('div',{className:'nav-tabs',style:{margin:'10px 16px 0',borderRadius:10}},
+      R('button',{className:'nav-tab'+(tab==='orders'?' active':''),onClick:()=>setTab('orders')},'Pedidos'),
+      R('button',{className:'nav-tab'+(tab==='drivers'?' active':''),onClick:()=>setTab('drivers')},'Motoristas')
+    ),
+    tab==='orders'&&R(DaysBar,{orders,selectedDay,onSelect:d=>{setSelectedDay(d);setFilter('all')}}),
+    tab==='orders'&&R(DayHeader,{dateKey:selectedDay}),
+    R('div',{className:'page',style:{flex:1}},
+      tab==='orders'&&R(React.Fragment,{},
+        R('div',{className:'summary-cards'},
+          R('div',{className:'summary-card'+(filter==='pending'?' active-filter':''),onClick:()=>setFilter(f=>f==='pending'?'all':'pending')},
+            R('div',{className:'count',style:{color:'#854f0b'}},pending.length),R('div',{className:'label'},'Pendentes')
+          ),
+          R('div',{className:'summary-card'+(filter==='route'?' active-filter':''),onClick:()=>setFilter(f=>f==='route'?'all':'route')},
+            R('div',{className:'count',style:{color:'#72243e'}},inRoute.length),R('div',{className:'label'},'Em rota')
+          ),
+          R('div',{className:'summary-card'+(filter==='delivered'?' active-filter':''),onClick:()=>setFilter(f=>f==='delivered'?'all':'delivered')},
+            R('div',{className:'count',style:{color:'#3b6d11'}},delivered.length),R('div',{className:'label'},'Entregues')
+          )
+        ),
+        R('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}},
+          R('div',{className:'section-title',style:{margin:0}},
+            filter==='all'?'Todos':filter==='pending'?'Pendentes':filter==='route'?'Em rota':'Entregues',
+            R('span',{style:{fontWeight:400,color:'var(--text-muted)',fontSize:13}},' ('+filtered.length+')')
+          ),
+          R('button',{className:'btn btn-primary btn-sm',onClick:()=>setShowOrderModal(true)},R('i',{className:'ti ti-plus'}),' Novo pedido')
+        ),
+        filtered.length===0
+          ?R('div',{className:'empty-state'},R('i',{className:'ti ti-cake'}),'Nenhum pedido neste dia')
+          :filtered.map(o=>R(OrderCard,{key:o.id,o}))
+      ),
+      tab==='drivers'&&R(React.Fragment,{},
+        R('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}},
+          R('div',{className:'section-title',style:{margin:0}},'Motoristas'),
+          R('button',{className:'btn btn-primary btn-sm',onClick:()=>setShowDriverModal(true)},R('i',{className:'ti ti-plus'}),' Cadastrar')
+        ),
+        drivers.length===0
+          ?R('div',{className:'empty-state'},R('i',{className:'ti ti-user'}),'Nenhum motorista cadastrado')
+          :drivers.map(d=>R('div',{key:d.id,className:'driver-card'},
+            R('div',{className:'driver-avatar'},initials(d.name)),
+            R('div',{className:'driver-info'},
+              R('div',{className:'name'},d.name),
+              R('div',{className:'details'},'Senha: ',R('strong',{},d.pass),' · ',
+                R('a',{href:'#',style:{color:'#22c55e',textDecoration:'none',fontSize:13},onClick:e=>{e.preventDefault();openWpp(d.zap)}},
+                  R('i',{className:'ti ti-brand-whatsapp',style:{fontSize:13}}),' ',d.zap
+                )
+              )
+            ),
+            R('button',{className:'btn btn-danger btn-sm',onClick:()=>deleteDriver(d.id)},R('i',{className:'ti ti-trash',style:{fontSize:13}}))
+          ))
+      )
+    ),
+    showOrderModal&&R(OrderModal,{defaultDate:selectedDay,onSave:addOrder,onClose:()=>setShowOrderModal(false)}),
+    editOrder&&R(OrderModal,{order:editOrder,onSave:editOrderSave,onClose:()=>setEditOrder(null)}),
+    showDriverModal&&R(DriverModal,{onSave:addDriver,onClose:()=>setShowDriverModal(false)}),
+    toast&&R(Toast,{msg:toast,onDone:()=>setToast('')})
+  );
+}
+
+// === Painel do Motorista ===
+function DriverPanel({driver,onLogout}){
+  const[mode,setMode]=useState('select');
+  const[orders,setOrders]=useState([]);
+  const[selected,setSelected]=useState([]);
+  const[route,setRoute]=useState([]);
+  const[showReorder,setShowReorder]=useState(false);
+  const[toast,setToast]=useState('');
+  const[hasActiveRoute,setHasActiveRoute]=useState(false);
+
+  useEffect(()=>{
+    const o=S.get('rilie_orders')||[];setOrders(o);
+    const inRoute=o.filter(x=>x.status==='route'&&x.driverId===driver.id);
+    if(inRoute.length>0){
+      setRoute(inRoute.sort((a,b)=>a.routeNum-b.routeNum));
+      setMode('route');setHasActiveRoute(true);
+    }
+  },[]);
+
+  function reloadOrders(){const o=S.get('rilie_orders')||[];setOrders(o);return o}
+
+  function toggleSelect(id){setSelected(p=>p.includes(id)?p.filter(x=>x!==id):[...p,id])}
+
+  function startRoute(){
+    if(!selected.length){alert('Selecione ao menos 1 pedido');return}
+    const all=reloadOrders();
+    const routeO=selected.map((id,i)=>{const o=all.find(x=>x.id===id);return{...o,status:'route',routeNum:i+1,driverId:driver.id}});
+    const updated=all.map(o=>{const r=routeO.find(x=>x.id===o.id);return r||o});
+    S.set('rilie_orders',updated);setOrders(updated);
+    setRoute(routeO);setMode('route');
+  }
+
+  function deliver(id){
+    const now=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    const all=reloadOrders();
+    const updated=all.map(o=>o.id===id?{...o,status:'delivered',deliveredAt:now}:o);
+    S.set('rilie_orders',updated);setOrders(updated);
+    const nr=route.filter(o=>o.id!==id);
+    setRoute(nr);setToast('Entregue! ✓');
+    if(!nr.length)setMode('done');
+  }
+
+  function saveReorder(newOrder){
+    const renum=newOrder.map((o,i)=>({...o,routeNum:i+1}));
+    const all=reloadOrders();
+    const updated=all.map(o=>{const r=renum.find(x=>x.id===o.id);return r||o});
+    S.set('rilie_orders',updated);setOrders(updated);
+    setRoute(renum);setShowReorder(false);setToast('Rota reorganizada!');
+  }
+
+  const pending=orders.filter(o=>o.status==='pending'&&o.date===todayKey());
+
+  if(mode==='done')return R('div',{style:{minHeight:'100vh',background:'#fff8f5',display:'flex',flexDirection:'column'}},
+    R('div',{className:'header'},R('div',{},R('h1',{},'🎂 Rilie Doces'),R('span',{},'Painel Motorista')),
+      R('button',{className:'btn',style:{background:'rgba(255,255,255,.2)',color:'#fff',fontSize:13,padding:'6px 12px'},onClick:onLogout},'Sair')
+    ),
+    R('div',{className:'finish-screen'},
+      R('div',{style:{fontSize:60,marginBottom:16}},'🎉'),
+      R('h2',{style:{fontSize:22,fontWeight:700,color:'var(--pink-dark)',marginBottom:8}},'Rota finalizada!'),
+      R('p',{style:{color:'var(--text-muted)',fontSize:15}},'Todas as entregas foram concluídas. Ótimo trabalho!'),
+      R('button',{className:'btn btn-primary',style:{marginTop:24},onClick:()=>{setMode('select');setSelected([]);setRoute([]);const o=S.get('rilie_orders')||[];setOrders(o);setHasActiveRoute(false)}},'Nova rota')
+    )
+  );
+
+  if(mode==='route')return R('div',{style:{minHeight:'100vh',display:'flex',flexDirection:'column',background:'#fff8f5'}},
+    R('div',{className:'header'},R('div',{},R('h1',{},'🎂 Rilie Doces'),R('span',{},'Em rota · '+driver.name)),
+      R('button',{className:'btn',style:{background:'rgba(255,255,255,.2)',color:'#fff',fontSize:13,padding:'6px 12px'},onClick:onLogout},'Sair')
+    ),
+    R('div',{className:'page',style:{flex:1,paddingBottom:16}},
+      R('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}},
+        R('div',{className:'section-title',style:{margin:0}},'Rota do dia'),
+        R('button',{className:'btn btn-gold btn-sm',onClick:()=>setShowReorder(true)},R('i',{className:'ti ti-arrows-sort',style:{fontSize:13}}),' Reorganizar')
+      ),
+      route.map((o,i)=>R('div',{key:o.id,className:'route-card'+(i===0?' next':'')},
+        R('div',{className:'route-top'},
+          R('div',{className:'stop-num'},o.routeNum),
+          R('div',{style:{flex:1}},
+            i===0&&R('div',{style:{fontSize:11,color:'var(--pink)',fontWeight:700,marginBottom:2,textTransform:'uppercase',letterSpacing:.5}},'Próxima entrega'),
+            R('div',{style:{fontWeight:600,fontSize:15}},o.client),
+            R('div',{style:{fontSize:13,color:'var(--text-muted)'}},o.items)
+          )
+        ),
+        o.obs&&R('div',{className:'obs'},R('i',{className:'ti ti-alert-circle',style:{fontSize:12,marginRight:4}}),' ',o.obs),
+        R('div',{className:'route-btns'},
+          o.addr&&R('button',{className:'btn-route-action btn-map',onClick:()=>window.open(o.addrType==='link'?o.addr:'https://maps.google.com/?q='+encodeURIComponent(o.addr),'_blank')},R('i',{className:'ti ti-map-pin',style:{fontSize:14}}),' Localização'),
+          o.zap&&R('button',{className:'btn-route-action btn-wpp',onClick:()=>openWpp(o.zap)},R('i',{className:'ti ti-brand-whatsapp',style:{fontSize:14}}),' WhatsApp'),
+          i===0&&R('button',{className:'btn-route-action btn-deliver',onClick:()=>deliver(o.id)},R('i',{className:'ti ti-check',style:{fontSize:14}}),' Marcar como entregue')
+        )
+      ))
+    ),
+    showReorder&&R(ReorderModal,{route,onSave:saveReorder,onClose:()=>setShowReorder(false)}),
+    toast&&R(Toast,{msg:toast,onDone:()=>setToast('')})
+  );
+
+  return R('div',{style:{minHeight:'100vh',display:'flex',flexDirection:'column',background:'#fff8f5'}},
+    R('div',{className:'driver-header'},R('h2',{},'Selecionar pedidos'),R('p',{},driver.name+' · Toque na ordem de entrega')),
+    R('div',{className:'page',style:{flex:1,paddingBottom:90}},
+      hasActiveRoute&&R('div',{style:{background:'var(--pink-light)',border:'1px solid var(--pink-mid)',borderRadius:10,padding:12,marginBottom:14,display:'flex',alignItems:'center',justifyContent:'space-between'}},
+        R('div',{style:{fontSize:14,color:'var(--pink-dark)'}},R('i',{className:'ti ti-truck',style:{marginRight:6}}),'Rota em andamento'),
+        R('button',{className:'btn btn-primary btn-sm',onClick:()=>setMode('route')},'Voltar à rota')
+      ),
+      pending.length===0
+        ?R('div',{className:'empty-state'},R('i',{className:'ti ti-check'}),'Nenhum pedido pendente para hoje')
+        :pending.map(o=>{
+          const idx=selected.indexOf(o.id);const sel=idx!==-1;
+          return R('div',{key:o.id,className:'select-card'+(sel?' selected':''),onClick:()=>toggleSelect(o.id)},
+            sel&&R('div',{className:'sel-num'},idx+1),
+            R('div',{style:{fontWeight:600,fontSize:15,marginBottom:3,paddingRight:sel?36:0}},o.client),
+            R('div',{style:{fontSize:13,color:'var(--text-muted)',marginBottom:4}},o.items),
+            R('div',{style:{fontSize:12,color:'var(--gray)',display:'flex',gap:4,alignItems:'center'}},
+              R('i',{className:'ti ti-map-pin',style:{fontSize:13}}),o.addrType==='link'?'Link de localização':o.addr
+            ),
+            o.obs&&R('div',{className:'obs',style:{marginTop:6}},o.obs)
+          );
+        })
+    ),
+    R('div',{className:'bottom-bar'},
+      R('button',{className:'btn btn-primary',style:{width:'100%',padding:'13px',fontSize:15,opacity:selected.length===0?.5:1},onClick:startRoute,disabled:!selected.length},
+        R('i',{className:'ti ti-truck',style:{marginRight:8}}),'Iniciar rota',selected.length?` (${selected.length} pedidos)`:' — selecione pedidos')
+    ),
+    R('button',{className:'btn',style:{position:'fixed',top:4,right:16,background:'transparent',color:'rgba(255,255,255,.8)',fontSize:13,padding:'8px'},onClick:onLogout},'Sair'),
+    toast&&R(Toast,{msg:toast,onDone:()=>setToast('')})
+  );
+}
+
+// === App root ===
+function App(){
+  const[session,setSession]=useState(null);
+  if(!session)return R(LoginScreen,{onLogin:(role,driver)=>setSession({role,driver})});
+  if(session.role==='admin')return R(AdminPanel,{onLogout:()=>setSession(null)});
+  return R(DriverPanel,{driver:session.driver,onLogout:()=>setSession(null)});
+}
+ReactDOM.createRoot(document.getElementById('root')).render(R(App,{}));
+</script>
+</body>
+</html>
